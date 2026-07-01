@@ -559,6 +559,7 @@ function main() {
 	const music = new Audio('./HappyMILK.mp3');
 	music.loop = true;
 	music.volume = 0.5;
+	music.preload = 'auto';
 
 	let isMusicPlaying = false;
 	let audioContext = null;
@@ -652,8 +653,8 @@ function main() {
 	});
 
 
-	// クリック処理
-	window.addEventListener('click', function (event) {
+	// クリック・タップ処理
+	window.addEventListener('pointerdown', async function (event) {
 		mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
 		mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
@@ -702,16 +703,20 @@ function main() {
 				setupAudioAnalyser();
 
 				if (audioContext.state === 'suspended') {
-					audioContext.resume();
+					await audioContext.resume();
 				}
 
-				music.play();
-				video.play();
-				isMusicPlaying = true;
-				createBurstParticles(milkBurstOrigin);
-				progressBar.style.background = '#1fa3e8';
-				progressBar.style.boxShadow = '0 0 14px rgba(31,163,232,0.95)';
-				progressBox.style.boxShadow = '0 0 18px rgba(31,163,232,0.45)';
+				try {
+					await music.play();
+					await video.play();
+					isMusicPlaying = true;
+					createBurstParticles(milkBurstOrigin);
+					progressBar.style.background = '#1fa3e8';
+					progressBar.style.boxShadow = '0 0 14px rgba(31,163,232,0.95)';
+					progressBox.style.boxShadow = '0 0 18px rgba(31,163,232,0.45)';
+				} catch (error) {
+					console.warn('Audio playback was blocked. Tap the milk pack again.', error);
+				}
 			}
 		}
 	});
